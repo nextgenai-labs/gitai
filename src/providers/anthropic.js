@@ -12,6 +12,10 @@ class AnthropicProvider extends BaseProvider {
     this.maxTokens = options.maxTokens || 100;
   }
 
+  isAvailable() {
+    return this.enabled && Boolean(process.env.ANTHROPIC_API_KEY);
+  }
+
   async generateMessage(diff) {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     
@@ -27,10 +31,10 @@ class AnthropicProvider extends BaseProvider {
             model: this.model,
             max_tokens: this.maxTokens,
             temperature: this.temperature,
-            system: "You are a helpful assistant that generates git commit messages following the Conventional Commits specification.",
+            system: 'You are a helpful assistant that generates git commit messages following the Conventional Commits specification.',
             messages: [
               {
-                role: "user",
+                role: 'user',
                 content: `\\nGenerate a git commit message.\\n\\nRules:\\n- Conventional Commit format\\n- One line only\\n- Maximum 72 characters\\n- Return ONLY commit message\\n\\nGit Diff:\\n\\n${diff.slice(0, 12000)}\\n`
               }
             ]

@@ -1,7 +1,7 @@
 // Unit tests for provider functionality
 
-const { ProviderManager } = require('../../src/providers');
-const { FallbackProvider } = require('../../src/providers/fallback');
+const ProviderManager = require('../../src/providers');
+const FallbackProvider = require('../../src/providers/fallback');
 
 describe('Provider System', () => {
   describe('ProviderManager', () => {

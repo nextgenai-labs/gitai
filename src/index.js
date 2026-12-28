@@ -177,10 +177,4 @@ async function copyToClipboard(text) {
   }
 }
 
-// Handle help when no arguments provided
-if (process.argv.length <= 2) {
-  program.outputHelp();
-  process.exit(0);
-}
-
 program.parse(process.argv);

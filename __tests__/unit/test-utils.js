@@ -12,7 +12,9 @@ describe('Utility Functions', () => {
       const operation = async (attempt) => {
         attemptCount++;
         if (attempt < 3) {
-          throw new Error('Temporary failure');
+          const error = new Error('Temporary failure');
+          error.status = 503;
+          throw error;
         }
         return 'success';
       };
@@ -28,7 +30,9 @@ describe('Utility Functions', () => {
     
     test('should fail after max attempts', async () => {
       const operation = async () => {
-        throw new Error('Persistent failure');
+        const error = new Error('Persistent failure');
+        error.status = 503;
+        throw error;
       };
       
       await expect(

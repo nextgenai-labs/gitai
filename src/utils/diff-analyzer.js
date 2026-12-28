@@ -2,8 +2,18 @@ function analyzeDiff(diff) {
   if (!diff || typeof diff !== 'string') {
     return {
       files: [],
-      changes: [],
-      summary: {}
+      changes: {
+        additions: 0,
+        deletions: 0,
+        lines: 0
+      },
+      changeTypes: [],
+      summary: {
+        totalFiles: 0,
+        totalAdditions: 0,
+        totalDeletions: 0,
+        totalLines: 0
+      }
     };
   }
 
@@ -224,7 +234,7 @@ function generateScopedCommitMessage(types, files) {
 
   // Clean up scope
   if (scope) {
-    scope = scope.replace(/[^\w\-]/g, '');
+    scope = scope.replace(/[^\w-]/g, '');
     if (scope.length > 20) {
       scope = scope.substring(0, 20);
     }

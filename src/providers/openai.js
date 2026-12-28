@@ -12,6 +12,10 @@ class OpenAIProvider extends BaseProvider {
     this.maxTokens = options.maxTokens || 100;
   }
 
+  isAvailable() {
+    return this.enabled && Boolean(process.env.OPENAI_API_KEY);
+  }
+
   async generateMessage(diff) {
     const apiKey = process.env.OPENAI_API_KEY;
     
@@ -27,11 +31,11 @@ class OpenAIProvider extends BaseProvider {
             model: this.model,
             messages: [
               {
-                role: "system",
-                content: "You are a helpful assistant that generates git commit messages following the Conventional Commits specification."
+                role: 'system',
+                content: 'You are a helpful assistant that generates git commit messages following the Conventional Commits specification.'
               },
               {
-                role: "user",
+                role: 'user',
                 content: `\\nGenerate a git commit message.\\n\\nRules:\\n- Conventional Commit format\\n- One line only\\n- Maximum 72 characters\\n- Return ONLY commit message\\n\\nGit Diff:\\n\\n${diff.slice(0, 12000)}\\n`
               }
             ],

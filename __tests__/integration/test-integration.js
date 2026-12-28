@@ -1,61 +1,60 @@
 // Integration tests for the complete workflow
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 describe('Integration Tests', () => {
-  const testDir = path.join(__dirname, '..', '..', 'test-repo');
-  
+  const cliPath = path.join(__dirname, '..', '..', 'src', 'index.js');
+  let testDir;
+
   beforeEach(() => {
-    // Create a temporary git repository for testing
-    if (!fs.existsSync(testDir)) {
-      fs.mkdirSync(testDir);
-      process.chdir(testDir);
-      execSync('git init');
-      execSync('git config user.name "Test User"');
-      execSync('git config user.email "test@example.com"');
-      
-      // Create initial commit
-      fs.writeFileSync('README.md', '# Test Repository\n');
-      execSync('git add README.md');
-      execSync('git commit -m "Initial commit"');
-    }
+    testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitai-test-'));
+
+    execFileSync('git', ['init'], { cwd: testDir, stdio: 'ignore' });
+    execFileSync('git', ['config', 'user.name', 'Test User'], { cwd: testDir, stdio: 'ignore' });
+    execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: testDir, stdio: 'ignore' });
+
+    fs.writeFileSync(path.join(testDir, 'README.md'), '# Test Repository\n');
+    execFileSync('git', ['add', 'README.md'], { cwd: testDir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'Initial commit'], { cwd: testDir, stdio: 'ignore' });
   });
-  
+
   afterEach(() => {
-    // Clean up test directory
-    process.chdir('/');
-    if (fs.existsSync(testDir)) {
-      // Note: In a real test, we would clean up, but for safety we'll leave it
-      // fs.rmSync(testDir, { recursive: true, force: true });
-    }
+    fs.rmSync(testDir, { recursive: true, force: true });
   });
-  
+
   test('should run without errors in a git repository', () => {
-    process.chdir(testDir);
-    
-    // Create a test file
-    fs.writeFileSync('test.js', 'console.log("test");\n');
-    
-    // Run gitai and capture output
-    const output = execSync('node ../../src/index.js', { 
+    fs.writeFileSync(path.join(testDir, 'test.js'), 'console.log("test");\n');
+
+    const output = execFileSync(process.execPath, [cliPath], {
+      cwd: testDir,
       encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'pipe']
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        GITAI_OLLAMA_TIMEOUT: '100',
+        GITAI_OLLAMA_RETRIES: '1'
+      }
     });
-    
+
     expect(output).toContain('Suggested commit message:');
     expect(output.length).toBeGreaterThan(0);
   });
-  
+
   test('should handle no changes gracefully', () => {
-    process.chdir(testDir);
-    
-    const output = execSync('node ../../src/index.js', { 
+    const output = execFileSync(process.execPath, [cliPath], {
+      cwd: testDir,
       encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'pipe']
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        GITAI_OLLAMA_TIMEOUT: '100',
+        GITAI_OLLAMA_RETRIES: '1'
+      }
     });
-    
+
     expect(output).toContain('No changes detected.');
   });
 });

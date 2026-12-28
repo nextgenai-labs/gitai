@@ -27,9 +27,10 @@ async function retryOperation(operation, options = {}) {
       // Check if error is retryable
       const isRetryable = retryableErrors.some(retryableError => {
         if (typeof retryableError === 'number') {
-          return error.status === retryableError;
+          return error.status === retryableError || error.response?.status === retryableError;
         } else if (typeof retryableError === 'string') {
-          return error.message && error.message.includes(retryableError);
+          return (error.message && error.message.includes(retryableError)) ||
+            error.code === retryableError;
         }
         return false;
       });

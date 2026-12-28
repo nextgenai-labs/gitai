@@ -11,6 +11,10 @@ class GeminiProvider extends BaseProvider {
     this.temperature = options.temperature || 0.3;
   }
 
+  isAvailable() {
+    return this.enabled && Boolean(process.env.GEMINI_API_KEY);
+  }
+
   async generateMessage(diff) {
     const apiKey = process.env.GEMINI_API_KEY;
     
